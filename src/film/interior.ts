@@ -65,7 +65,14 @@ export const rooms=[0,1,2,3].map((mode)=>defineLocation('apt'+mode,[1000+mode*60
  for(let i=0;i<5;i++){const x=-1.34+i*.148;r(x,1.075,.75,.06,.27,i%2?gold:teal);r(x,1.24,.75,.04,.06,ink)}
  r(.47,1.12,.85,.042,.36,ink);b(.35,1.3,.85,.31,.064,.076,gold)
  r(1.4,1.44,.29,.062,1.47,'#bc7337')
- for(const y of [1.1,1.79,1.93,2.18])r(1.4,y,.29,.084,.075,'#63382a')
+ const jet=group('jet',1.4,1.85,.29)
+ for(let i=0;i<20;i++){
+ const v=i/20
+ s(-v*1.44,v*.52-v*v*.86,.07+.036*Math.sin(i),.101,.038+v*.041,.038,'!#86ddff',jet)
+ s(-v*1.44,v*.52-v*v*.86+.016,.1+.036*Math.sin(i),.085,.012,.017,'!#eaffff',jet)
+ }
+ k.loc.parts.collar=r(1.4,1.89,.29,.093,.12,'#d98638')
+ for(const y of [1.1,1.79,2.18])r(1.4,y,.29,.084,.075,'#63382a')
  b(1.4,1.85,.353,.088,.018,.023,ink).rotation.z=.35
  k.loc.parts.stream=r(.214,1.184,.85,.017,.216,'!#a6faff')
  const cloth=group('cloth')
