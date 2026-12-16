@@ -273,7 +273,7 @@ const LIGHTS_BEGIN = (() => {
 })();
 const CEL_PAINT = /* glsl */ `
 #ifndef USE_SKINNING
-if (celPaint * celPaintK > 0.) {
+if (false) {
 	vec3 cpW = (celViewInv * vec4(-vViewPosition, 1.)).xyz;
 	vec3 cpN = normalize((vec4(normal, 0.) * viewMatrix).xyz);
 	diffuseColor.rgb *= mix(vec3(1.), celPaintF(cpW, cpN), celPaint * celPaintK);

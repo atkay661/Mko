@@ -18,6 +18,7 @@ export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':
  turn:[mode===1&&T<39?.24-.52*turn:mode===2?-.52:.04*sin(3*T),mode===0?-.32:mode===1&&T>54?.36*sin(t*3):.09*sin(T),.055*cos(3*T)],
  face:{...(mode===3?{...FACES.angry,talk:.55+.4*sin(T*23),look:[0,-.9] as [number,number]}:!mode?i>9?FACES.angry:i===9?FACES.scared:FACES.calm:mode===2?FACES.strain:T>53?FACES.determined:T<35?FACES.worried:T<43.76?FACES.shocked:T<46.56?FACES.happy:FACES.grin),blink:Math.max(pulse(5.1),pulse(5.56),pulse(36.2),pulse(42.97)),look:[mode===0?-.65:.27*sin(T),mode===1&&T<39?.55-turn:0],wobT:T},
  pre:c=>{for(const side of ['L','R'] as const){const d=side==='L'?1:-1
+ if(mode===1&&T>=37.6)c.arm(side,V(.32*d,-1,.17),V(.16*d,-.92,.29))
  if(mode===1&&T<37.6){c.arm(side,V(.14*d,-.85,.61),V(-d*(.72+sq*.32),.03+sq*.42,.68));c.hand(side,'grip')}
  if(mode===3){c.arm(side,V(.7*d,.48,.25),V(-.45*d,1,.4));c.hand(side,'fist')}
  if(mode===2){c.arm(side,V(.24*d,.83,.34),V(-.53*d,1,.08));c.hand(side,'grip')}
@@ -25,12 +26,12 @@ export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':
  }}})
  const h=hero.headPos(),right=hero.handPos(),left=hero.handPos('L')
  if(mode===0){
- const kid=put(st,'son',L.w(-.75,.04,0),{s:.82,ct:T*.93,yaw:.37,turn:[.48*down-.18,.29-.38*down,.065*sin(3*T)],face:{...(T<6.31?FACES.worried:T<8.15?FACES.shocked:FACES.determined),talk:T<4?.24+.21*sin(22*T):0,look:[.6-down,.54*down-.2],blink:pulse(2.56),wobT:T},pre:c=>{
+ const kid=put(st,'son',L.w(-.75,.04,0),{s:.82,ct:T*.93,yaw:.37,turn:[.32*down-.31,.29-.38*down,.065*sin(3*T)],face:{...(T<6.31?FACES.worried:T<8.15?FACES.shocked:FACES.determined),talk:T<4?.24+.21*sin(22*T):0,look:[.6-down,.54*down-.2],blink:pulse(2.56),wobT:T},pre:c=>{
  c.arm('R',V(-.22,-1,.39),V(.3,.29-down*1.5,.94));c.hand('R',down>.1?'open':'grip')
  c.arm('L',V(.26,-1,.27),V(-.75,-.64,.58));c.hand('L','grip')
  }})
  const k=kid.headPos(),hand=kid.handPos(),cell=kid.handPos('L')
- p.cell.position.copy(cell).sub(L.origin);p.cell.rotation.set(-.44,.25,.12)
+ p.cell.visible=T>=8.15;p.cell.position.copy(cell).sub(L.origin);p.cell.position.y-=.115*(1-pr(T,8.24,.72));p.cell.rotation.set(-.44,.25,.12)
  let drop=pr(T,6.83,.34)
  p.fork.position.set((hand.x-X)*(1-drop)-1.065*drop,hand.y*(1-drop**2)+1.003*drop**2+.042*pulse(7.25,.05),hand.z*(1-drop)+.68*drop)
  p.fork.rotation.set(1.25*(1-drop)+.18*pulse(7.25),.4+.55*drop,drop*PI)
@@ -39,8 +40,8 @@ export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':
  if(i===1||i===4)close(k,i===1?1.07-.21*ease:.82,.46,.12,-.08)
  if(i===2||i===3||i>8)close(h,[3,10].includes(i)?.88:i===11?1.16:1.58-.18*ease,-.58,i===11?-.27:.05,i===9?.2:0)
  if(i===5){const v=p.fork.position;frame(-1.18,1.5,1.21,v.x,v.y,v.z,39,.08,.022*pulse(7.18))}
- if(i===6)frame(-.1,.22,1.31,cell.x-X,cell.y,cell.z,34,-.12)
- if(i===7||i===8)frame(-1.9,1.61,2.18,-.65,1.24,0,34)
+ if(i===6)frame(-.32,.61,1.13,cell.x-X,cell.y-.05,cell.z,41,-.08)
+ if(i===7||i===8)frame(-.52,1.49,1.68,-.47,1.23,0,35)
  }else if(mode===1){
  p.stream.visible=T>32.3&&T<34.44;p.stream.scale.y=.94+.06*sin(58*T)
  const bird=p.bird,cloth=p.cloth
@@ -52,17 +53,21 @@ export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':
  if(i===13||i===14){const v=bird.position;frame(v.x-.3+.16*ease,v.y+.04,v.z+(i===13?1.17:.54),v.x,v.y,v.z,36,-.07)}
  if(i===15||i===16){const v=cloth.position;frame(.34,1.71,1.68,v.x,v.y,v.z,32,-.06,.013*sq)}
  if(i===17)frame(.4,1.68,2.1,1.07,1.78,.27,37,.14,.04*Math.exp(-3*t))
- if(i===18||i===19||i===20||i===21||i===22||i===29)close(h,i===18?1.81:i===20?.85:i===22?.99:i===29?1.48:1.25-.14*ease,i===18?.56:i===19?-.25:.12,i===22?-.25:.05,i===29?.29:0)
- if(i===26)frame(.65-ease*.6,.92,2.81,0,1.58,0,41)
+ if(i===18||i===19||i===20||i===21||i===22||i===29)close(h,i===18?1.81:i===20?1.04:i===22?1.18:i===29?1.48:1.25-.14*ease,i===18?.56:i===19?-.25:.12,i===22?-.25:.05,i===29?.29:0)
+ if(i===26)frame(.65-ease*.6,1.21,2.81,0,1.58,0,41)
  }else if(mode===2){
- if(i===23)frame(-1.64+ease,.88,5.34,0,1.58,0,39)
+ if(i===23)frame(-1.64+ease,1.34,5.34,0,1.58,0,39)
  if(i===24)frame(.93,.42,1.97,0,.67,0,33,-.12)
- if(i===25)frame(.64,2.68,1.12,0,2.7,.14,36)
+ if(i===25)frame(.65,2.8,1.52,0,2.69,.14,37)
  }else{
- if(i===27)frame(.55,2.25-4.4*ease,5.1,0,2.25-4.4*ease,0,45)
+ if(i===27)frame(.55,2.25-4.4*ease,4.1,0,2.25-4.4*ease,0,44)
  else close(h,1.01,.21,-.09)
  }
  const c=st.ov.ctx
+ if(mode===0&&i===3){
+ const b=Math.max(pulse(5.1),pulse(5.56))
+ if(b>.01)hero.setFace({...FACES.calm,blink:b,eye:b>.6?'closed':'dot'})
+ }
  if(i===12||i===18||i===19){
  c.save()
  c.strokeStyle='#fce8b5';c.lineWidth=19;c.beginPath();c.roundRect(92,15,1736,1050,110);c.stroke()
