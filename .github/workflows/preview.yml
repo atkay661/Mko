@@ -1,11 +1,16 @@
-name: First minute
+name: Minute in 20 parts
 on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 330
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -14,18 +19,35 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund
-      - run: npm run tsc
-      - timeout-minutes: 10
-        run: npx remotion render src/index.ts Sampler samples --sequence --image-format=jpeg --gl=swangle --concurrency=1 --props=frames.json
+      - name: Render 120 frames
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          start=$((PART * 120))
+          end=$((start + 119))
+          npx remotion render src/index.ts Film "part$PART.mp4" --frames="$start-$end" --gl=swangle --concurrency=1 --crf=16
       - uses: actions/upload-artifact@v4
         with:
-          name: samples
-          path: samples
+          name: part-${{ matrix.part }}
+          path: part*.mp4
           retention-days: 2
-      - if: contains(github.event.head_commit.message, '[minute]')
-        run: npx remotion render src/index.ts Film preview.mp4 --frames=0-2399 --gl=swangle --concurrency=1 --crf=16
-      - if: contains(github.event.head_commit.message, '[minute]')
-        uses: actions/upload-artifact@v4
+  assemble:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+      - run: |
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          for n in {0..19}; do
+            test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 part$n.mp4)" = 120
+            echo "file 'part$n.mp4'" >> list.txt
+          done
+          ffmpeg -v error -f concat -safe 0 -i list.txt -c copy -movflags +faststart preview.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 preview.mp4)" = 2400
+      - uses: actions/upload-artifact@v4
         with:
           name: minute
           path: preview.mp4
