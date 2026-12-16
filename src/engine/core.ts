@@ -891,7 +891,7 @@ export class Pipeline {
 		// characters keep clean cel surfaces (painterly texture is for the set only)
 		for (const h of this.hulls) { let o: THREE.Object3D = h; while (o.parent && o.parent !== scene) o = o.parent; if (!o.userData.celNoPaint) { o.userData.celNoPaint = true; o.traverse((x: any) => { if (x.isMesh) for (const m of Array.isArray(x.material) ? x.material : [x.material]) if (m) m.userData.celPaint = 0; }); } }
 		// --- colour pass (hull outlines hidden unless asked: our ink pass draws the single clean line)
-		if (scene.getObjectByName("loc:apt0") || scene.children.some(o=>o.name.startsWith("loc:apt"))) {
+		if (scene.children.some(o=>o.name.startsWith("loc:apt"))) {
 			(this as any).flatPreview=true;
 			cam.layers.set(0); cam.layers.enable(1); r.setRenderTarget(null); r.render(scene,cam); cam.layers.set(0);
 			hooks.post?.(this,time); Object.assign(p,TRANSIENT()); return;

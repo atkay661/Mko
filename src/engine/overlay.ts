@@ -118,7 +118,7 @@ export class Overlay {
 	}
 	begin(cam: THREE.PerspectiveCamera, time: number) {
 		this.cam = cam; this.time = time;
-		this.q.length = 0; this.pmap.length = 0; this.rec = true;
+		this.canvas.width = W; this.q.length = 0; this.pmap.length = 0; this.rec = true;
 		this.resetCtx();
 		this.rc.clearRect(0, 0, W, H);
 	}
