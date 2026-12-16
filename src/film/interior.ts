@@ -79,8 +79,11 @@ export const rooms=[0,1,2,3].map((mode)=>defineLocation('apt'+mode,[1000+mode*60
  b(0,.59,0,.74,.09,.68,wood)
  for(let a of [-1,1])for(let j of [-1,1])b(.3*a,.29,.27*j,.07,.58,.07,wood)
  b(0,.98,-.33,.75,.82,.07,'#b36730')
- r(0,3.42,.17,.018,.98,ink);r(0,2.98,.17,.08,.16,gold)
- s(0,2.81,.17,.122,.145,.122,'!#fff7be')
+ const light=group('light')
+ r(0,.8,0,.018,1.37,ink,light);r(0,.155,0,.08,.16,gold,light)
+ for(let i=0;i<4;i++)r(0,.16+.022*i,0,.082,.008,wood,light)
+ s(0,0,0,.118,.141,.118,'#c1cdd2',light)
+ k.loc.parts.glow=s(0,0,0,.122,.145,.122,'!#fff7be',light)
  }else{
  b(0,-1,-2,8,8,.15,'#498e92')
  for(let j=0;j<4;j++){
