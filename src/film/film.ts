@@ -11,8 +11,8 @@ export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':
  const X=1000+60*mode
  st.lightShot(!mode?(i>=9?'sunset_low_back':i%2?'sunset_rim_closeup':'sunset_front_warm'):mode===1?'break_close':'sunset_side_long',{focus:V(X,1.45,0)})
  const L=rooms[mode](st,T),p=L.parts, ease=eIO(u),pulse=(a:number,s=.09)=>gauss(T-a,s)
- const frame=(x,y,z,dx,dy,dz,f=35,roll=0,shake=0)=>cam(st,L.w(x+.043*sin(T*2)+(.5-u)*.245*(i%2?1:-1),y+.022*cos(T*2),z),L.w(dx,dy,dz),f+1.5-4.2*u,roll,shake,T)
- const close=(v,dist,angle=0,up=0,shift=0)=>frame(v.x-X+angle,v.y+up,v.z+dist,v.x-X+shift,v.y-.025,v.z,35)
+ const frame=(x,y,z,dx,dy,dz,f=35,roll=0,shake=0)=>cam(st,L.w(x+.043*sin(T*2)+(.5-u)*([2,3,7,8,9,10,11,18,19,20,21,22,29].includes(i)?.51:.245)*(i%2?1:-1),y+.022*cos(T*2),z),L.w(dx,dy,dz),f+1.5-4.2*u,roll,shake,T)
+ const close=(v,dist,angle=0,up=0,shift=0)=>frame(v.x-X+angle,v.y+up,v.z+dist,v.x-X+shift,v.y-(dist>2?.147:.025),v.z,35)
  const down=pr(T,6.78,.55),sq=pulse(33.95,.32),turn=pr(T,37.6,.63),sm=pr(T,43.76,.45)
  const hero=put(st,mode===2?'before':mode===3?'tenant':'you',L.w(mode===0?.75:0,mode===2?.638:mode===3?-3.025:mode===0?-.37:0,0),{s:mode===3?.77:1,ct:T,yaw:mode===0?-.46:0,
  turn:[mode===1&&T<39?.24-.52*turn:mode===2?-.29:.04*sin(3*T),mode===0?-.32:mode===1&&T>54?.36*sin(t*3):.09*sin(T),.055*cos(3*T)],
@@ -40,10 +40,10 @@ export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':
  let drop=pr(T,6.83,.34)
  p.fork.position.set((hand.x-X)*(1-drop)-1.065*drop,hand.y*(1-drop**2)+1.003*drop**2+.042*pulse(7.25,.05),hand.z*(1-drop)+.68*drop)
  p.fork.rotation.set(1.25*(1-drop)+.18*pulse(7.25),.4+.55*drop,drop*PI)
- for(const key in p)if(key.startsWith('steam')){const m=p[key].children[0],v=(T*.9+Number(key.slice(-1))*.32)%1;m.position.y=1.25+.25*v;m.scale.x=.009*sin(v*PI);m.position.z=.74+.027*sin(v*7)}
+ for(const key in p)if(key.startsWith('steam')){p[key].visible=i<2;const m=p[key].children[0],v=(T*.9+Number(key.slice(-1))*.32)%1;m.position.y=1.25+.25*v;m.scale.x=.009*sin(v*PI);m.position.z=.74+.027*sin(v*7)}
  if(i===0)frame(-.78+ease*.57,1.48,3.59,0,1.28,0,37)
  if(i===1||i===4)close(k,i===1?1.07-.21*ease:.82,.46,.12,-.08)
- if(i===2||i===3||i>8)close(h,[3,10].includes(i)?1.22:i===11?1.46:1.58-.18*ease,-.58,i===11?-.27:.05,i===9?.2:0)
+ if(i===2||i===3||i>8)close(h,[3,10].includes(i)?2.48:i===11?2.61:2.69-.17*ease,i===3||i===10?-.94:-.48,i===11?-.27:.05,i===9?.2:0)
  if(i===5){const v=p.fork.position;frame(-1.18,1.5,1.21,v.x,v.y,v.z,39,.08,.022*pulse(7.18))}
  if(i===6){const v=p.cell.position;frame(v.x+.18,.28,.92,v.x,v.y-.04,v.z,42,-.06)}
  if(i===7||i===8)frame(-.52,1.49,1.68,-.47,1.23,0,35)
@@ -55,18 +55,18 @@ export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':
  bird.position.set(h.x-X-.31,h.y-.349,h.z+.15);bird.rotation.z=.07*sin(T*2)
  cloth.position.copy(right).lerp(left,.5).sub(L.origin);cloth.rotation.z=.16*sin(T*5);cloth.scale.x=1-.28*sq;cloth.visible=T<37.6
  for(let n=0;n<46;n++){const m=p['spray'+n],v=((T-35.94)*1.68+n*.119)%1
- m.visible=T>35.94+n*.009;m.position.set(1.4-v*(1.4+.4*sin(n)),1.85+v*(1+.6*cos(n))-v*v*2.1,.29+.23*sin(n*73)*v);m.rotation.z=.9-v*2}
+ m.visible=T>35.94+n*.009;m.position.set(1.4-v*(1.4+.4*sin(n))*(1-.55*eIO(pr(T,36.68,.5))),1.85+v*(1+.6*cos(n))-v*v*2.1,.29+.23*sin(n*73)*v);m.rotation.z=.9-v*2}
  if(i===12)frame(-1.02+.7*ease,1.61,3.31,0,1.58,0,37)
  if(i===13||i===14){const v=bird.position;frame(v.x-.3+.16*ease,v.y+.04,v.z+(i===13?1.17:.54),v.x,v.y,v.z,36,-.07)}
  if(i===15){const v=cloth.position;frame(.34,1.71,1.68,v.x,v.y,v.z,32,-.06,.013*sq)}
  const burst=eIO(pr(T,35.96,.21))
- p.jet.visible=burst>0;p.jet.scale.set(burst,1+.13*sin(49*T),1);p.jet.rotation.z=.05*sin(T*16)
+ p.jet.visible=burst>0;p.jet.scale.set(burst*(1-.48*eIO(pr(T,36.68,.5))),1+.13*sin(49*T),1);p.jet.rotation.z=.05*sin(T*16)+.78*eIO(pr(T,36.68,.5))
  p.collar.rotation.z=.36*burst;p.collar.position.y=1.89+.12*burst
  if(i===16)frame(.76,1.58,1.36,1.38,1.86,.29,34,.045,.014*pulse(35.78))
  if(i===17)frame(.64,1.66,1.71,1.15,1.83,.27,36,.09,.04*Math.exp(-3*t))
- if(i===18||i===19||i===20||i===21||i===22||i===29)close(h,i===18?1.81:i===20?1.32:i===22?1.47:i===29?1.53:1.58-.14*ease,i===18?.56:i===19?-.25:.12,i===22?-.25:.05,i===29?.29:0)
- if(i===12&&t>1.35)close(h,1.62,.42,.05,.14)
- if(i===21&&t>1.38)close(h,1.94,-.74,.1,.11)
+ if(i===18||i===19||i===20||i===21||i===22||i===29)close(h,i===18?2.77:i===20?2.45:i===22?2.61:i===29?2.56:2.67-.16*ease,i===18?.69:i===19?-.64:i===22?-.55:.19,i===22?-.25:.05,i===29?.29:0)
+ if(i===12&&t>1.35)close(h,2.49,.42,.05,.14)
+ if(i===21&&t>1.38)close(h,2.48,-.74,.1,.11)
  if(i===26)frame(.65-ease*.6,1.21,2.81,0,1.58,0,41)
  }else if(mode===2){
  const mid=V(0,2.315,.518)
@@ -111,9 +111,9 @@ export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':
  rect(1040+shift,740,784,160,'#172038',28);text('BLINK TWICE',1085+shift,850,94)
  }
  if(T>=10.5&&T<16.94){
- c.translate(982+850*(1-eIO(pr(T,10.5,.36))),110+9*sin(T*2));c.rotate(.025);c.scale(1.32,1.046)
+ c.translate(982+30*sin(T*3)+850*(1-eIO(pr(T,10.5,.36))),110+9*sin(T*2));c.rotate(.025);c.scale(1.27,1.08)
  rect(0,0,540,851,'#101527',55);rect(17,17,506,817,'#233044',42)
- rect(200,25,140,23,'#101527',15);text('BILLY BUTCHER',35,120,53)
+ rect(200,25,140,23,'#101527',15);text('BILLY BUTCHER',29,120,55)
  rect(38,149,460,3,'#5f7086')
  let msg="It's safe. Come get me.".slice(0,Math.floor(pr(T,11.44,3.54)*23))
  rect(33,191,474,263,'#08635e',28);text(msg.slice(0,10),63,266,63);text(msg.slice(11,19),63,345,63);text(msg.slice(20),63,424,63)
@@ -122,11 +122,11 @@ export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':
  keys.forEach((row,j)=>[...row].forEach((ch,n)=>{let x=270-row.length*24+n*48;rect(x,525+j*73,42,61,T<15&&ch===msg.slice(-1).toUpperCase()?'#20bba8':'#49566c');text(ch,x+10,566+j*73,24)}))
  rect(137,753,266,52,'#526479')
  }
+ if(i===12||i===13||i===23){const title=i===12?'6 HOURS EARLIER':i===13?'$200,000':'YESTERDAY';rect(92,810,907,145,'#1c1c35',6);rect(92,834,14,112,'#feac41');text(title,138,913,83)}
+ if(i===9||i===10||i===11||i===29){for(let j=0;j<55;j++){let v=j/55*PI*2;c.strokeStyle=i===29?'#fff7ce':'#c7283d';c.lineWidth=5;c.beginPath();c.moveTo(960+1060*cos(v),540+680*sin(v));let f=.71+.18*sin(T*11+j*47);c.lineTo(960+1060*f*cos(v),540+680*f*sin(v));c.stroke()}}
  if(i===27||i===29){
  rect(100,807,572,146,'#171831',14);rect(100,807,15,146,'#f7ac48')
  text(i===27?'3 FLOORS ↓':'90 FEET',144,904,70)
  }
- if(i===12||i===13||i===23){const title=i===12?'6 HOURS EARLIER':i===13?'$200,000':'YESTERDAY';rect(92,810,907,145,'#1c1c35',6);rect(92,834,14,112,'#feac41');text(title,138,913,83)}
- if(i===9||i===10||i===11||i===29){for(let j=0;j<55;j++){let v=j/55*PI*2;c.strokeStyle=i===29?'#fff7ce':'#c7283d';c.lineWidth=5;c.beginPath();c.moveTo(960+1060*cos(v),540+680*sin(v));let f=.71+.18*sin(T*11+j*47);c.lineTo(960+1060*f*cos(v),540+680*f*sin(v));c.stroke()}}
  c.restore()
 }}))
