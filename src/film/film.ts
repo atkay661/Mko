@@ -21,7 +21,12 @@ export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':
  if(mode===1&&T>=37.6)c.arm(side,V(.32*d,-1,.17),V(.16*d,-.92,.29))
  if(mode===1&&T<37.6){c.arm(side,V(.14*d,-.85,.61),V(-d*(.72+sq*.32),.03+sq*.42,.68));c.hand(side,'grip')}
  if(mode===3){c.arm(side,V(.7*d,.48,.25),V(-.45*d,1,.4));c.hand(side,'fist')}
- if(mode===2){c.arm(side,V(.05*d,.72,.79),V(-.5*d,1,.38+.21*sin(T*9)));c.hand(side,'grip')}
+ if(mode===2){
+ const wrist=V(.124*d,2.366+.028*sin(8*T)*d,.505+.042*cos(8*T)*d)
+ const shoulder=c.bones['upperarm_'+side.toLowerCase()].getWorldPosition(V(0,0,0)).sub(L.origin)
+ const elbow=shoulder.clone().add(V(.11*d,.01,.28))
+ c.arm(side,elbow.clone().sub(shoulder),wrist.sub(elbow));c.hand(side,'grip')
+ }
  if(mode===0){c.arm(side,V(.25*d,-1,.42),V(-.56,.15,.84));c.hand(side,'relax')}
  }}})
  const h=hero.headPos(),right=hero.handPos(),left=hero.handPos('L')
@@ -56,13 +61,13 @@ export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':
  if(i===18||i===19||i===20||i===21||i===22||i===29)close(h,i===18?1.81:i===20?1.04:i===22?1.24:i===29?1.48:1.25-.14*ease,i===18?.56:i===19?-.25:.12,i===22?-.25:.05,i===29?.29:0)
  if(i===26)frame(.65-ease*.6,1.21,2.81,0,1.58,0,41)
  }else if(mode===2){
- const mid=V(0,2.528,.486)
+ const mid=V(0,2.315,.518)
  p.light.position.set(mid.x,mid.y+.075,mid.z+.025)
  p.light.rotation.y=4*eIO(pr(T,50.82,1.88))
  p.glow.visible=T>52.72
  if(i===23)frame(-1.64+ease,1.34,5.34,0,1.58,0,39)
  if(i===24)frame(.93,.42,1.97,0,.67,0,33,-.12)
- if(i===25)frame(1.08,2.57,1.33,0,2.54,.35,39)
+ if(i===25)frame(-.79,2.42,1.49,0,2.36,.34,44)
  }else{
  if(i===27)frame(.55,2.25-4.4*ease,4.1,0,2.25-4.4*ease,0,44)
  else close(h,1.01,.21,-.09)

@@ -1,0 +1,36 @@
+name: Light fixture retake
+on:
+  push:
+    branches: [lamp-retake]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [16,17]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - name: Render 120 frames
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          start=$((PART * 120))
+          end=$((start + 119))
+          npx remotion render src/index.ts Film "part$PART.mp4" --frames="$start-$end" --gl=swangle --concurrency=1 --crf=16
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: part*.mp4
+          retention-days: 2
