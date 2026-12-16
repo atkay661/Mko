@@ -91,12 +91,12 @@ export class Stage {
 	// ---------- lights / sky ----------
 	private buildLights() {
 		const s = this.sun;
-		s.castShadow = true; s.shadow.mapSize.set(4096, 4096); s.shadow.bias = -0.0006; s.shadow.normalBias = 0.03;
+		s.castShadow = true; s.shadow.mapSize.set(1536, 1536); s.shadow.bias = -0.0006; s.shadow.normalBias = 0.03;
 		const c = s.shadow.camera; c.near = 1; c.far = 260; c.left = -34; c.right = 34; c.top = 34; c.bottom = -34;
 		this.scene.add(s, s.target, this.amb, this.roomLight);
-		const f = this.sunFar; f.castShadow = true; f.shadow.mapSize.set(2048, 2048); f.shadow.bias = -0.0004; f.shadow.normalBias = 0.05;
+		const f = this.sunFar; f.castShadow = true; f.shadow.mapSize.set(512, 512); f.shadow.bias = -0.0004; f.shadow.normalBias = 0.05;
 		this.scene.add(f, f.target);
-		const sp = this.roomSpot; sp.castShadow = true; sp.shadow.mapSize.set(2048, 2048); sp.shadow.bias = -0.0004; sp.shadow.normalBias = 0.02; sp.shadow.camera.near = 0.3;
+		const sp = this.roomSpot; sp.castShadow = true; sp.shadow.mapSize.set(512, 512); sp.shadow.bias = -0.0004; sp.shadow.normalBias = 0.02; sp.shadow.camera.near = 0.3;
 		sp.position.set(ROOM.x - 0.5, 2.35, 1.6); sp.target.position.set(ROOM.x + 0.05, 1.45, -1.6); this.scene.add(sp, sp.target);
 		this.scene.add(this.motes.points);
 	}
@@ -392,7 +392,7 @@ export class Stage {
 		this.motes.update(this.cam, time, {k: (pk !== undefined && pk >= 0 ? pk : M.motes), box: inRoom ? 5 : 16, size: inRoom ? 0.006 : this.mood === 'sunset' ? 0.014 : 0.011,
 			color: M.moteC, beam: inRoom && CEL.celGobo.value > 0 ? 1 : 0, lift: this.mood === 'overcast' ? -0.05 : 0.02});
 		const pud = this.extras.puddles;
-		if (pud && pud.visible && this.cam.position.y > 0.05) this.wet.update(this.pipe.renderer, this.scene, this.cam, time, [pud, this.motes.points]);
+		if (this.yard.visible && pud && pud.visible && this.cam.position.y > 0.05) this.wet.update(this.pipe.renderer, this.scene, this.cam, time, [pud, this.motes.points]);
 		this.pipe.render(this.scene, this.cam, time);
 		this.goboReq = null; this.fg.clear();
 	}

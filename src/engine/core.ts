@@ -792,7 +792,7 @@ const TRANSIENT = (): Partial<Post> => ({ao: -1, split: 1, expo: 1, fogH: -1, se
 const SET_LIFT: Partial<Record<Mood, number>> = {overcast: 0.3, day: 0.38};
 /** optional debug hooks (fx.ts registers the fxdemo renderer here) */
 export const hooks: {pre?: (p: Pipeline, time: number) => void; post?: (p: Pipeline, time: number) => void} = {};
-const SS = 2; // supersampling of the normal/depth + ink passes
+const SS = 1; // supersampling of the normal/depth + ink passes
 
 export class Pipeline {
 	renderer: THREE.WebGLRenderer;
@@ -811,9 +811,9 @@ export class Pipeline {
 		r.setPixelRatio(1);
 		r.setSize(W, H, false);
 		r.shadowMap.enabled = true;
-		r.shadowMap.type = THREE.PCFShadowMap;
+		r.shadowMap.type = THREE.BasicShadowMap;
 		r.outputColorSpace = THREE.SRGBColorSpace;
-		this.rtColor = new THREE.WebGLRenderTarget(W, H, {samples: 4, type: THREE.HalfFloatType});
+		this.rtColor = new THREE.WebGLRenderTarget(W, H, {samples: 0, type: THREE.HalfFloatType});
 		this.rtColor.depthTexture = new THREE.DepthTexture(W, H); this.rtColor.depthTexture.type = THREE.UnsignedIntType;
 		this.rtNormal = new THREE.WebGLRenderTarget(W * SS, H * SS, {minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter});
 		this.rtNormal.depthTexture = new THREE.DepthTexture(W * SS, H * SS);
@@ -891,6 +891,11 @@ export class Pipeline {
 		// characters keep clean cel surfaces (painterly texture is for the set only)
 		for (const h of this.hulls) { let o: THREE.Object3D = h; while (o.parent && o.parent !== scene) o = o.parent; if (!o.userData.celNoPaint) { o.userData.celNoPaint = true; o.traverse((x: any) => { if (x.isMesh) for (const m of Array.isArray(x.material) ? x.material : [x.material]) if (m) m.userData.celPaint = 0; }); } }
 		// --- colour pass (hull outlines hidden unless asked: our ink pass draws the single clean line)
+		if (scene.getObjectByName("loc:apt0") || scene.children.some(o=>o.name.startsWith("loc:apt"))) {
+			(this as any).flatPreview=true;
+			cam.layers.set(0); cam.layers.enable(1); r.setRenderTarget(null); r.render(scene,cam); cam.layers.set(0);
+			hooks.post?.(this,time); Object.assign(p,TRANSIENT()); return;
+		}
 		const hullVis = this.hulls.map((h) => h.visible);
 		if (!p.hulls) for (const h of this.hulls) h.visible = false;
 		cam.layers.set(0); cam.layers.enable(1);

@@ -15,7 +15,8 @@ jobs:
           node-version: 22
       - run: npm ci --no-audit --no-fund
       - run: npm run tsc
-      - run: npx remotion render src/index.ts Sampler samples --sequence --image-format=jpeg --gl=swangle --concurrency=1 --props=frames.json
+      - timeout-minutes: 5
+        run: npx remotion render src/index.ts Sampler samples --sequence --image-format=jpeg --gl=swangle --concurrency=1 --props=frames.json
       - uses: actions/upload-artifact@v4
         with:
           name: samples

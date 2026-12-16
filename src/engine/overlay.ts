@@ -134,7 +134,7 @@ export class Overlay {
 		this.rec = false;
 		this.cam = cam; cam.updateMatrixWorld();
 		this.mood = (pipe as any).mood ?? 'sunset';
-		this.depth.read(pipe, cam);
+		if (!(pipe as any).flatPreview) this.depth.read(pipe, cam);
 		this.resetCtx(); this.rc.clearRect(0, 0, W, H);
 		// r7b: the scratch layer must start empty every frame — strokes that spilled outside a compose() box stayed in it and were later
 		// revealed as stepped white rectangles by the next effect's compose box (7.2-7.4 s)
