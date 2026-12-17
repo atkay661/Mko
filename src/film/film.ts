@@ -1,10 +1,11 @@
+import {rest} from './director'
 import './cast'
 import {Shot,put,cam,pr,gauss} from '../tl/common'
 import {rooms} from './interior'
 import {V,eIO} from '../engine/core'
 import {FACES} from '../engine/face'
 const {sin,cos,PI}=Math
-export const DUR=60
+export const DUR=800.85
 const cuts=[0,1.4,3.18,4.65,6.31,6.92,8.15,10.5,13.42,16.94,19.28,20.91,22.5,25.37,28.91,32.32,34.5,35.94,37.21,39.36,41.39,43.72,46.56,48.24,50.55,51.87,53.02,54.98,56.52,57.96]
 export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':[6,16,27].includes(i)?'whipD':i===10?'zoom':undefined,f:({st,T,t,u})=>{
  const mode=T<22.5?0:T<48.24?1:T<53.02?2:T>=54.98&&T<57.96?3:1
@@ -130,3 +131,4 @@ export const SHOTS:Shot[]=cuts.map((a,i)=>({a,in:[12,23,26].includes(i)?'flash':
  }
  c.restore()
 }}))
+SHOTS.push(...rest)

@@ -29,8 +29,9 @@ export function restyleHero(p: Partial<Look>) {
 }
 
 /** создать недостающих персонажей фильма (идемпотентно, дёшево; renderFrame зовёт каждый кадр) */
-export function ensureCast(st: Stage) {
+export function ensureCast(st: Stage, ids=['tenant','before','son']) {
 	for (const c of CAST) {
+        if(!ids.includes(c.id)) continue
 		if (st.chars[c.id]) continue;
 		const ch = new Char(st.a, c.lib, LOOKS[c.id], st.scene);
 		ch.tag = c.id; ch.hide();

@@ -1,4 +1,4 @@
-name: Cel film 0-2400
+name: Cel film 2400-32034
 on:
   push:
     branches: [main]
@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,12 +22,24 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund
+      - name: Check shots
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          start=$((2400+PART*29634/20))
+          echo "{\"frames\":[$((start+90)),$((start+391)),$((start+700)),$((start+912)),$((start+1200)),$((start+1450))]}" > check.json
+          npx remotion render src/index.ts Sampler check --sequence --image-format=jpeg --gl=swangle --concurrency=1 --props=check.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: check-${{ matrix.part }}
+          path: check/
+          retention-days: 2
       - name: Render sequence
         env:
           PART: ${{ matrix.part }}
         run: |
-          start=$((0+PART*2400/8))
-          end=$((0+(PART+1)*2400/8-1))
+          start=$((2400+PART*29634/20))
+          end=$((2400+(PART+1)*29634/20-1))
           npx remotion render src/index.ts Film "part$PART.mp4" --frames="$start-$end" --gl=swangle --concurrency=1 --crf=16
       - uses: actions/upload-artifact@v4
         with:
