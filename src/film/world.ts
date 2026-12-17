@@ -190,6 +190,9 @@ function details(k:Kit,key:string,art:any,rim:any,couch:any,pane:any){
   p.bumper=b(2.015,.451,0,.15,.131,1.81,cream,car)
   if(is('highway')){
    b(0,-.15,0,50,.28,16,slate);for(let j=-12;j<=12;j++)b(j*2,.006,1.6,1,.02,.06,cream)
+   const scraps=group('scraps')
+   art('CRUNCH!',0,0,0,.58,.19,'#a52a22','#ffe05a',scraps)
+   for(let j=0;j<18;j++)b(0,0,0,.16+j%3*.06,.077,.017,j%2?yellow:red,group('bit'+j))
    const sign=group('board')
    art('SUPER  CRUNCH',0,0,0,4.8,1.98,'#a52a22','#ffe05a',sign)
    b(0,-1.8,-.17,.19,2,.19,navy,sign)
@@ -228,6 +231,11 @@ function details(k:Kit,key:string,art:any,rim:any,couch:any,pane:any){
  const slatePad=group('pad');b(0,0,0,.354,.476,.029,navy,slatePad);b(0,0,.017,.31,.41,.008,'!#9adeda',slatePad)
  for(let i=0;i<5;i++)b(-.01,.14-i*.061,.026,.23-.014*i,.016,.008,slate,slatePad)
  const phone=group('phone');b(0,0,0,.11,.238,.017,navy,phone);b(0,0,.013,.098,.21,.008,'!#81c7da',phone)
+ if(is('echo','lunch')){
+  art(is('lunch')?"IT'S SAFE.":"MOM",0,.043,.016,.092,.043,white,'#217e75',phone)
+  art(is('lunch')?"COME GET ME.":"555-0197",0,.001,.016,.092,.041,white,'#217e75',phone)
+  for(let j=0;j<3;j++)for(let n=0;n<6;n++)b((n-2.5)*.014,-.044-j*.018,.016,.012,.015,.002,white,phone)
+ }
  const cup=group('coffee');r(0,0,0,.066,.214,cream,cup,.087);r(0,.11,0,.09,.03,navy,cup)
  for(let d of [-1,1]){
  const duck=group('duck'+d);s(0,0,0,.092,.061,.055,yellow,duck);s(d*.046,.065,0,.044,.048,.042,yellow,duck);s(.067*d,.075,.035,.009,.01,.01,navy,duck);s(.096*d,.052,0,.031,.012,.025,red,duck)}

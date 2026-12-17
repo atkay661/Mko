@@ -85,7 +85,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  if(has('car','cab')){x=index===0?-.79:.79;yaw=.08;sit=true;z=.04}
  if(has('xmas')){if(id==='father'){x=-.89;sit=true;z=0}else if(id==='mom'){x=-1.98;z=-.66;yaw=.75}else{x=lead?-.78:id==='patient'?T>738?-.57:.64:.46;z=.04;yaw=x<0?.45:-.44;sit=T>=738}}
  if(has('memory')){x=id==='father'?1:-.57;walking=act('rewind')}
- if(has('lab')){x=lead?0:id==='patient'?-.39:1.13-.95*step(557,3);z=id==='doctor'?-.47:0;walking=id==='doctor'&&T>557&&T<560;yaw=id==='doctor'?-.67:.02}
+ if(has('lab')){x=lead?0:id==='patient'?-.39:1.13-.91*step(557,2.54);z=id==='doctor'?-.36:0;walking=id==='doctor'&&T>557&&T<560;yaw=id==='doctor'?-.67:.02}
  if(has('lobby')){x=.62*sin(rot);z=.59*cos(rot);yaw=.47*sin(T*5);y=act('sink')?-.3*step(464.54,.63):.079*abs(sin(7*T));walking=true}
  if(has('highway')){y=T>489?.51+.13*flow:0;x=act('crash')?-.92+2.14*u:0}
  if(has('field')){
@@ -117,7 +117,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  const strong=active&&tense.includes(beat),happy=positive.includes(beat)||id==='oliver'&&act('chase','orbit','glide')
  const panic=worried.includes(beat)||has('lab')&&id==='patient'&&!act('proud')||has('field')&&id==='son'&&T<710
  const face=strong?act('smug')?FACES.smug:FACES.angry:happy?act('laugh')?FACES.laugh:FACES.happy:panic?act('shock','alarm','flinch')?FACES.shocked:FACES.worried:act('doubt','ask','shake','time')?FACES.worried:lead&&T>309&&T<326?FACES.smug:FACES.calm
- const closed=act('focus','cover','still')||act('blink')&&(pulse(367.99,.105)>.48||pulse(368.52,.105)>.48)
+ const closed=has('highway')&&T>489&&T<501||act('focus','cover','still')||act('blink')&&(pulse(367.99,.105)>.48||pulse(368.52,.105)>.48)
  let clip=walking?'Walk_Loop':sit?'Sitting_Idle_Loop':isTalking&&act('reply','shrug','ask','confess','report')?'Idle_Talking_Loop':'Idle_Loop'
  if(has('river')&&lead&&T<273.05)clip='Swim_Idle_Loop'
  const c=put(st,id,L.w(x,y,z),{s:scale,yaw,clip,ct:T*(walking?1.19:.89)+seed,rx:flying&&id!=='pilot'?-.12+.12*flow:act('fear')?.078:0,
@@ -145,7 +145,11 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  if(id==='aide'&&has('lift')&&side==='L'||lead&&act('call')&&T>754&&side==='L')arm(.46,.1,.65,-.39,1,.06,'grip')
  if(has('house')&&T<768)arm(.11,.65,.74,-.45,1,.4+.25*gesture,'grip')
  if(has('river')&&lead)arm(.33,.96,.38,.23,1,.05,'open')
- if(has('lab')&&id==='doctor'&&side==='R'&&T>559)arm(-.08,-.65,.68,-.15,-.48,.79,'relax')
+ if(has('lab')&&id==='doctor'&&side==='R'&&T>559)arm(.21,-.69,.54,-.21,-.25,.84,'relax')
+ if(has('highway')&&T>481&&T<489&&lead){
+ if(side==='R')arm(.71,.09,.42,.46*gesture,.94,.34,'open')
+ else {arm(.77,-.14,.5,.05,.96,.26,'fist');c.bend(/middle_0[123]_l/ ,0,0,0)}
+ }
  if(act('heat','duel','angry','flinch','pulse')){arm(.28,-.91,.22,-.14,-.62,.72,'fist')}
  if(act('carry','reach','bite')||has('cab','car'))arm(.22,-.49,.86,-.21,.21,.98,'grip')
  if(flying&&T<194&&id!=='pilot'){
@@ -177,7 +181,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  if(cast.aide){held('pad','aide','R');held(has('lift')?'phone':'coffee','aide')}
  if(cast.aide){p.pad.position.y-=.083;p.pad.position.x-=.08;p.pad.position.z+=.081;aim.pad.copy(p.pad.position);if(focus==='pad')p.coffee.visible=false}
  if(focus==='phone'||act('text','film')||has('bed')&&T>=754.51)held('phone',speaker)
- if(focus==='phone'&&aim.phone){p.phone.position.z+=.19;aim.phone.copy(p.phone.position)}
+ if(focus==='phone'&&aim.phone){p.phone.position.z+=has('echo')?0:.19;aim.phone.copy(p.phone.position)}
  if(rooftop){
  p.chair.position.set(T<195?.84:1.05,0,0);p.chair.visible=T<207
  for(let j=0;j<2;j++){const m=p['scorch'+j];m.visible=T>145;m.position.x=.88;m.scale.set(1.44,1,1.22)}
@@ -210,7 +214,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  for(let d of [-1,1])p['desk'+d].rotation.z=-d*.77*q
  aim.milk=vec(.38,1.12,.83);p.milk.position.y=1-.64*q
  if(cast.son){held('fork','son','R');p.fork.position.y=max(1.2,p.fork.position.y);const drop=step(369.25,.59);p.fork.position.x-=.29*drop;p.fork.position.z+=.77*drop;p.fork.position.y+=drop*(.052-p.fork.position.y);p.fork.rotation.z+=1.49*drop;aim.fork=p.fork.position.clone()
- if(focus==='phone'){const hand=cast.son.handPos('L');near('phone',hand,0,.05,.16);aim.phone=p.phone.position.clone()}}}
+ if(focus==='phone'){const hand=cast.son.handPos('L');near('phone',hand,0,.071,.079);aim.phone=p.phone.position.clone()}}}
  if(has('house','xmas')){
  if(has('house')&&T<768)set('seat',0,0,0)
  if(has('xmas')){
@@ -226,7 +230,14 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  if(has('lobby')){p.spinner.rotation.y=T*3;aim.spinner=vec(0,1.31,0)}
  if(has('highway')){
  set('auto',act('drive','tunnel')?-2+4*u:-3.6,0,-1.62,.83)
- set('board',.79+2*step(494.34,.51),2.42-1.23*step(494.34,.73),-.51)!.rotation.z=-1.14*step(494.34,.58)}
+ const impact=step(494.34,.31)
+ set('board',.68,2.27,-.54)!.visible=T<494.54&&T>492
+ if(T>=494.54)aim.board=vec(.29,2.05,0)
+ for(let j=0;j<18;j++){
+ const f=clamp((T-494.46)/1.82)
+ locate('bit'+j,cos(j*7)*(1+5*f),2+sin(4*j)*(.48+3*f)-4*f*f,f*2,T>=494.48&&f<1)!.rotation.z=f*21+j}
+ p.scraps.visible=!!cast.you&&T>=494.52&&T<502
+ if(p.scraps.visible){p.scraps.position.copy(aim.you).add(vec(0,-.48,.33));p.scraps.rotation.z=.31+.12*flow}}
  if(has('field')){
  set('auto',-4.8+1.46*step(573.7,2),0,-2.32,.77)
  for(let j=0;j<4;j++){const q=pulse(583.17+.15*j,.26)+pulse(586.22,.21)*.63
@@ -254,6 +265,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  }else if(!single){
  if(['pad','fork','duck','phone','milk','photo','batteries','feet'].includes(focus))dist=.99
  if(['board','ship','liberty','auto','heli','diner'].includes(focus))dist=6.8
+ if(focus==='phone'&&T>360&&T<415)dist=.54
  if(focus==='bumper')dist=3.24
  if(focus==='door')dist=3.65
  if(focus==='seat')dist=3.57
