@@ -8,7 +8,7 @@ export type MouthKind = 'flat' | 'smile' | 'open' | 'teeth' | 'o' | 'frown' | 's
 export type Face = {
 	brow: number;      // -1 angry .. +1 worried
 	browY: number;     // raise
-	eye: EyeKind;
+	eye: EyeKind; heat?:number;
 	look: [number, number];
 	mouth: MouthKind;
 	blush: number; sweat: number; talk: number; scale: number;
@@ -529,7 +529,15 @@ export function drawFace(ctx: CanvasRenderingContext2D, f: Face, st: FaceStyle, 
 		for (let i = -4; i <= 4; i++) { const gx = cx + i * 34 * k; ctx.beginPath(); ctx.moveTo(gx, ey - st.eyeH * 3.4 * k); ctx.lineTo(gx, ey - st.eyeH * (2.1 - Math.abs(i) * 0.05) * k); ctx.stroke(); }
 	}
 	for (const s of [-1, 1]) eye(ctx, f, st, s, cx + s * st.eyeDX * k, ey, k);
-	for (const s of [-1, 1]) brow(ctx, f, st, s, cx + s * st.eyeDX * k, ey, k);
+	 if(f.heat)for(const side of [-1,1]){
+ const px=cx+side*st.eyeDX*k,rad=st.eyeW*2.18*k
+ ctx.save();ctx.globalAlpha=f.heat
+ const gl=ctx.createRadialGradient(px,ey,0,px,ey,rad)
+ gl.addColorStop(0,'#ffffcc');gl.addColorStop(.21,'#ffdb73');gl.addColorStop(.43,'#ff2718');gl.addColorStop(1,'rgba(250,0,0,0)')
+ ctx.fillStyle=gl;ctx.fillRect(px-rad,ey-rad,rad*2,rad*2)
+ ctx.restore()
+ }
+for (const s of [-1, 1]) brow(ctx, f, st, s, cx + s * st.eyeDX * k, ey, k);
 	// creases between the brows
 	const crease = f.lines ?? clamp((Math.abs(f.brow) - 0.55) / 0.45);
 	if (crease > 0 && st.young) {
