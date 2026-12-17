@@ -74,7 +74,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  if(flying){x=id==='pilot'?0:(lead?ids.length>1?-.39:0:.34);y=high+(small?.48:0);z=small?.18:0;yaw=id==='pilot'?0:lead?.29:-.28
  if(T<194&&id!=='pilot'){x=lead?-.31:.21;z=lead?0:.23;y+=lead?0:-.15}
  if(T>151&&T<154.7)y+=.17*rise
- if(act('goodbye')){x+=1.27*eIO(u);y+=2.3*eIO(u);z-=3.4*eIO(u)}}
+ if(act('goodbye')){x+=1.27*step(799.38,.98);y+=1.57*step(799.38,.98);z-=3.4*step(799.38,.98)}}
  if(has('river')){x=id==='captain'?-.68:act('pull')||act('doubt')?2.75:0;y=id==='captain'?.84:heroY;z=id==='captain'?1:1.52;yaw=x>1?-1.1:0}
  if(has('dock')){
   if(index>1){x=(index-4.5)*.86;z=-1.22-.23*cos(index*4);yaw=-x*.27}
@@ -102,7 +102,12 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
    if(id==='father'&&T>=689.19){walking=true;x+=3.3*u;yaw=1.29;y=0}}
   else{x=-.19+1.14*step(752.16,1);z=.88+.63*step(752.18,.76);sit=T<751.14||T>753&&T<754.5;y=T<751.14?.34:(.34+.57*step(751.14,.67))*(1-step(752.44,.59))+.19*pulse(752.11,.36);yaw=-.19}
  }
+ if(has('bed')&&T>=751.14&&T<754.51){
+ y=.33+.46*step(751.14,.69)-.79*step(752.34,.51)+.11*pulse(752.96,.12);sit=false;z=.94+.41*step(751.51,.88);yaw=.04}
  if(has('bed')&&T>754.5)z=1.45
+ if(id==='father'&&has('xmas')&&T>=657&&T<663){yaw=.07;z=.24}
+ if(has('field')&&act('hug')&&!lead){yaw=id==='son'?-1.31:1.63;z=id==='son'?.14:0}
+ 
  if(has('house')){if(T<768)y=.535;else if(lead)x=ids.length===1?0:-.57}
  if(has('diner'))sit=T<587.83||T>593
  return {x,y,z,yaw,scale,sit,walking}
@@ -120,7 +125,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  const closed=has('highway')&&T>489&&T<501||act('focus','cover','still')||act('blink')&&(pulse(367.99,.105)>.48||pulse(368.52,.105)>.48)
  let clip=walking?'Walk_Loop':sit?'Sitting_Idle_Loop':isTalking&&act('reply','shrug','ask','confess','report')?'Idle_Talking_Loop':'Idle_Loop'
  if(has('river')&&lead&&T<273.05)clip='Swim_Idle_Loop'
- const c=put(st,id,L.w(x,y,z),{s:scale,yaw,clip,ct:T*(walking?1.19:.89)+seed,rx:flying&&id!=='pilot'?-.12+.12*flow:act('fear')?.078:0,
+ const c=put(st,id,L.w(x,y,z),{s:scale,yaw,clip,ct:T*(walking?1.19:.89)+seed,rx:has('bed')&&T>=751.14&&T<754.51?1.41*step(752.4,.55)-1.41*step(753.16,1.22):flying&&id!=='pilot'?-.12+.12*flow:act('fear')?.078:0,
  turn:[sway+(isTalking?.055*nod:0)+(act('sad','cry','eat','repair','look','text','pulse')?.19:0)-(act('hover','glide','launch','rise')?.17:0),.14*sin(T*1.82+seed)+(act('shake')&&active?.24*sin(11*T):0),sway*.65+(act('doubt')?.19:0)],
  face:{...face,heat:has('field')?(lead?step(612.23,1.16)*(1-step(696.75,1.8)):step(621.15,.67)*(1-step(696.75,.66))):0,...(act('sad','cry')?{tear:act('cry')?.98:.18,brow:.71,mouth:'frown' as const}:{}),...(isTalking&&actionVoice>.14?{mouth:'open' as const,jaw:actionVoice*.64}:{}),
  blink:closed?1:gauss((T+seed)%3.79-1.45,.075),look:[clamp(-x*.35+.18*gesture,-.85,.85),act('sad','repair','read')?.52:.14*flow],talk:isTalking?actionVoice:0,wobT:T},
@@ -160,6 +165,9 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  }
  if(rooftop&&T>=195.42&&T<199.83&&id!=='oliver')arm(.76,-.13,.76,-.89,.19,.48,'open')
  if(has('river')&&lead&&T>=269.26&&T<273.05)arm(.24,.21,.98,-.12,.34,.94,'grip')
+ if(has('field')&&act('hug')&&!lead)arm(.71,id==='son'?.34:-.45,.84,-.92,id==='son'?.17:-.13,.43,'open')
+ if(has('xmas')&&id==='father'&&T>657&&T<663&&side==='R')arm(.24,-.86,.42,.02,-.61+.83*step(660.4,.47),.88,'grip')
+ if(has('bed')&&T>=751.14&&T<754.51)arm(.64,.32+.48*flow,.76,-.34,.67*flow,.93,'open')
  if(act('grip')&&lead)arm(.06,-.61,.75,-.95,.29,.51,'fist')
  }
  }})
@@ -220,6 +228,11 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  if(has('xmas')){
  if(cast.father)set('seat',-.89,0,0)
  set('dog',act('run')?-1.73+3.08*u:-.86+.22*flow,.11*abs(sin(T*8)),1.09,.43)
+ if(T>657&&T<663&&cast.father){
+ const hand=mark(cast.father.handPos('R'))
+ const bite=step(658.91,.48)*(1-step(660.37,.51))
+ set('dog',hand.x-.505-.28*(1-bite),max(.05,hand.y-.55)*bite,hand.z-.18,.49)
+ aim.dog=hand.clone();aim.dog.x-=.17}
  set('toy',act('run','repeat','turn')?1.58-3.26*u:.16,.04,1.28,.16)!.rotation.y=act('turn')?PI*u:.14*flow
  }else if(T>=768){
  if(T<775.32)set('gift',0,1,.55,.25)
@@ -273,6 +286,9 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  }
  if(rooftop&&T>=195.42&&T<199.83){target.set(-.36,1.5,.08);dist=act('hug')?3.72:5.12}
  if(has('river')&&act('doubt'))dist=2.96
+ if(has('field')&&act('hug')){dist=3.26;target.set(-3.78,1.13,.08)}
+ if(has('bed')&&T>=751.14&&T<754.51){target.set(.44,1.63-1.04*step(752.39,.57)+.8*step(753.17,1.2),1.25);dist=5.96}
+ if(T>798.1&&cast.you&&aim.duck){const q=step(799.36,.86);target.lerp(aim.duck,1-q);dist=1.12+(dist-1.12)*q}
  const az=single?-.27*Math.sign(target.x)+.19*side:.17*side
  const shake=act('crash','fight','shatter','noise','land','heat','pulse')?.037*pop(.35):.001
  const tilt=act('invert')?2*PI*eIO(u):act('spiral','spin')?.51*sin(T*4):.014*flow
