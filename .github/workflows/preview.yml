@@ -1,4 +1,4 @@
-name: Minute in 20 parts
+name: Cel film 0-2400
 on:
   push:
     branches: [main]
@@ -8,12 +8,12 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 210
     strategy:
       fail-fast: false
       max-parallel: 20
       matrix:
-        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,36 +22,15 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund
-      - name: Render 120 frames
+      - name: Render sequence
         env:
           PART: ${{ matrix.part }}
         run: |
-          start=$((PART * 120))
-          end=$((start + 119))
+          start=$((0+PART*2400/8))
+          end=$((0+(PART+1)*2400/8-1))
           npx remotion render src/index.ts Film "part$PART.mp4" --frames="$start-$end" --gl=swangle --concurrency=1 --crf=16
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.part }}
           path: part*.mp4
-          retention-days: 2
-  assemble:
-    needs: render
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: part-*
-          merge-multiple: true
-      - run: |
-          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-          for n in {0..19}; do
-            test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 part$n.mp4)" = 120
-            echo "file 'part$n.mp4'" >> list.txt
-          done
-          ffmpeg -v error -f concat -safe 0 -i list.txt -c copy -movflags +faststart preview.mp4
-          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 preview.mp4)" = 2400
-      - uses: actions/upload-artifact@v4
-        with:
-          name: minute
-          path: preview.mp4
-          retention-days: 3
+          retention-days: 5

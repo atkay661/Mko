@@ -11,10 +11,22 @@ export function objects(k:Kit){
  const group=(key,x=0,y=0,z=0)=>{const g=k.add(new G.Group());k.loc.parts[key]=g;g.position.set(x,y,z);return g}
  return {b,s,r,group}
 }
+export function ceiling(k:Kit,height=3.84,w=8.4,depth=12,c='#f6d6a3',trim='#9f6550'){
+ const {b,r}=objects(k)
+ const roof=(m:G.Mesh)=>{m.castShadow=false;m.receiveShadow=false;return m}
+ roof(b(0,height+.09,0,w,.18,depth,'!'+c))
+ for(const d of [-1,1]){
+  for(let j=0;j<3;j++)roof(b(d*(w/2-.21-j*.048),height-.114+j*.046,0,.19,.056,depth,'!'+(j===0?trim:'#f2e4bc')))
+ }
+ for(let i=-4;i<=4;i++)roof(b(0,height-.02,1.35*i,w,.045,.038,'!'+trim))
+ for(let x of [-2.8,0,2.8])roof(b(x,height-.035,0,.047,.065,depth,'!'+trim))
+ for(const x of [-1.15,1.15]){roof(r(x,height-.045,-.4,.14,.083,trim));roof(r(x,height-.081,-.4,.082,.053,'#724933'))}
+}
 export const rooms=[0,1,2,3].map((mode)=>defineLocation('apt'+mode,[1000+mode*60,0,0],k=>{
  const {b,s,r,group}=objects(k),bath=mode===1
- k.ground('#623740')
- for(let j=0;j<18;j++) b(0,0,0,11,.06,.46,j%2?wood:'#8d5243').position.set(0,-.04,-4+j*.47)
+ ceiling(k,3.84,8.4,13,bath?'#d0ebe5':'#f8d5a4',bath?'#347677':'#9a5435')
+ if(mode!==3)k.ground('#623740')
+ if(mode!==3)for(let j=0;j<18;j++) b(0,0,0,11,.06,.46,j%2?wood:'#8d5243').position.set(0,-.04,-4+j*.47)
  b(0,2,-3.2,12,6,.12,bath?'#78b9af':mode===3?'#71434a':'#db9160')
  for(let i=-10;i<=10;i++) {
  b(i*.55,2,-3.13,bath?.012:.045,5,.025,bath?cream:wood)
@@ -42,7 +54,7 @@ export const rooms=[0,1,2,3].map((mode)=>defineLocation('apt'+mode,[1000+mode*60
  for(let a of [-1,1]){
  r(a*1.65,1,-1.8,.19,.41,'#bc4b32',k.g,.24)
  for(let i=0;i<11;i++){const z=i*1.9;s(a*1.65+.2*Math.cos(z),1.42+i*.041,-1.8+.19*Math.sin(z),.104,.35,.055,i%2?'#247e60':'#82aa46').rotation.z=Math.cos(z)*.95}
- r(a*1.15,3.4,-.4,.015,1.8,ink);r(a*1.15,2.55,-.4,.25,.28,teal,k.g,.081);s(a*1.15,2.43,-.4,.106,.11,.106,'!#ffefa8')
+ r(a*1.15,3.24,-.4,.015,1.18,ink);r(a*1.15,2.55,-.4,.25,.28,teal,k.g,.081);s(a*1.15,2.43,-.4,.106,.11,.106,'!#ffefa8')
  }
  if(!mode){
  for(let x of [-1.65,1.65])for(let z of [.43,1.13])b(x,.42,z,.12,.84,.12,wood)
@@ -92,7 +104,8 @@ export const rooms=[0,1,2,3].map((mode)=>defineLocation('apt'+mode,[1000+mode*60
  s(0,0,0,.118,.141,.118,'#c1cdd2',light)
  k.loc.parts.glow=s(0,0,0,.122,.145,.122,'!#fff7be',light)
  }else{
- b(0,-1,-2,8,8,.15,'#498e92')
+ b(0,-1,-2,10,10,.15,'#498e92')
+ for(let d of [-1,1])b(d*4,-1,0,.11,10,5,'#39657a')
  for(let j=0;j<4;j++){
  const y=2.8-2*j
  b(0,y-.29,-1.86,8,.11,.16,wood)
