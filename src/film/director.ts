@@ -79,7 +79,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
   if(index>1){x=(index-4.5)*.86;z=-1.22-.23*cos(index*4);yaw=-x*.27}
   else if(T>=296){x=lead?-.87+.41*step(308,3):.32;z=lead?.3:0;y=lead?(1.06*step(304.97,1.35)*(1-step(309.43,1.07))+4*step(318.21,1.97)):0;yaw=lead?.87:-.62}
  }
- if(has('lunch')){x=lead?.82:-.81;yaw=lead?-.49:.46;sit=T<379.13;if(!lead&&T>380){x-=4.7*step(380.8,2.65);yaw=-1.25;walking=true}}
+ if(has('lunch')){x=lead?.82:-.81;yaw=lead?-.49:.46;sit=T<379.13;y=sit?(lead?.055:.202):0;if(!lead&&T>380){x-=4.7*step(380.8,2.65);yaw=-1.25;walking=true}}
  if(has('echo')){x*=.84;yaw=lead?.78:-.78}
  if(has('car','cab')){x=index===0?-.79:.79;yaw=.08;sit=true;z=.04}
  if(has('xmas')){if(id==='father'){x=-.89;sit=true;z=0}else if(id==='mom'){x=-1.98;z=-.66;yaw=.75}else{x=lead?-.78:id==='patient'?T>738?-.57:.64:.46;z=.04;yaw=x<0?.45:-.44;sit=T>=738}}
@@ -137,6 +137,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  if(act('shrug','hug','embrace','spin')||T>=734.86&&T<738.6&&!lead)arm(.79,.05,.52,-.54,.36+sway,.85,'open')
  if(act('wave','stop','ask','point','threat','hush')&&active&&side==='R')arm(.88,.01,.49,.65*gesture,.97,.29,act('point','threat')?'point':'open')
  if(id==='aide'||act('film','play','repair','eat','text','give','reveal','read','open','bulb','grip')||has('lunch')||has('house')&&T>770)arm(.19,-.86,.52,-.5,.41+.13*nod,.84,'grip')
+ if(has('lunch')&&kid&&side==='R')arm(.34,-.77,.39,.17,.12+.53*abs(rise),.97,'grip')
  if(id==='aide')arm(.36,-.93,.25,.02,.18+.13*nod,.99,'grip')
  if(has('dock')&&ix>1&&T>296.4)arm(.24,-.73,.51,-.76+.38*gesture,.46,.52,'open')
  if(id==='aide'&&has('lift')&&side==='L'||lead&&act('call')&&T>754&&side==='L')arm(.46,.1,.65,-.39,1,.06,'grip')
@@ -171,7 +172,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  p.chair.position.set(T<195?.84:1.05,0,0);p.chair.visible=T<207
  for(let j=0;j<2;j++)p['scorch'+j].visible=T>145}
  if(cast.oliver){
- for(let d of [-1,1]){const h=aim.oliver;set('duck'+d,h.x+d*.21,h.y-.225,h.z+.104,.02);aim.duck=aim.duck1}}
+ for(let d of [-1,1]){const h=T>795.97?aim.you:aim.oliver;set('duck'+d,h.x+d*(T>795.97?.29:.21),h.y-(T>795.97?.36:.225),h.z+.126,.02);aim.duck=aim.duck1}}
  if(p.city&&flying)p.city.position.x=3.4*sin(T*.84)
  if(p.blinds)p.blinds.scale.y=.05+.95*step(192.06,.56)
  if(has('fly')){
@@ -195,7 +196,8 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  const q=step(379.13,.59)
  for(let d of [-1,1])p['desk'+d].rotation.z=-d*.77*q
  aim.milk=vec(.38,1.12,.83);p.milk.position.y=1-.64*q
- if(cast.son){held('fork','son','R');const drop=step(369.25,.59);p.fork.position.y+=drop*(.052-p.fork.position.y);p.fork.rotation.z+=1.49*drop;aim.fork=p.fork.position.clone()}}
+ if(cast.son){held('fork','son','R');p.fork.position.y=max(1.2,p.fork.position.y);const drop=step(369.25,.59);p.fork.position.x-=.29*drop;p.fork.position.z+=.77*drop;p.fork.position.y+=drop*(.052-p.fork.position.y);p.fork.rotation.z+=1.49*drop;aim.fork=p.fork.position.clone()
+ if(focus==='phone'){const hand=cast.son.handPos('L');near('phone',hand,0,.05,.16);aim.phone=p.phone.position.clone()}}}
  if(has('house','xmas')){
  if(has('house')&&T<768)set('seat',0,0,0)
  if(has('xmas')){
@@ -205,7 +207,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  }else if(T>=768){
  if(T<775.32)set('gift',0,1,.55,.25)
  else if(T<778.39){held('toy','you','R');held('batteries','you')}
- else {held('photo','you');p.photo.rotation.y=act('turn')?PI*(1-eIO(u)):.15}}
+ else {held('photo','you');p.photo.rotation.y=T<782.31?PI+.09:act('turn')?PI*(1-eIO(u)):.15;p.photo.position.z+=.13;aim.photo=p.photo.position.clone()}}
  }
  if(p.tail)p.tail.rotation.z=.64*sin(17*T)
  if(has('lobby')){p.spinner.rotation.y=T*3;aim.spinner=vec(0,1.31,0)}
@@ -246,7 +248,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  const shake=act('crash','fight','shatter','noise','land','heat','pulse')?.037*pop(.35):.001
  const tilt=act('invert')?2*PI*eIO(u):act('spiral','spin')?.51*sin(T*4):.014*flow
  const angle=az+(u-.5)*(act('orbit','spin')?1.74:.26)
- const elev=act('aerial')?7:focus==='diner'?1:target.y<.58?.48:single?.16*side:wide?.58:.21
+ const elev=has('lunch')&&single?.56:focus==='phone'&&has('lunch')?.32:act('aerial')?7:focus==='diner'?1:target.y<.58?.48:single?.16*side:wide?.58:.21
  cam(st,L.w(target.x+sin(angle)*dist+.025*flow,target.y+elev+.035*rise,target.z+cos(angle)*dist),L.w(target.x,target.y,target.z),36.5-3.8*u,tilt,shake,T)
  const c=st.ov.ctx;c.save()
  const g=c.createRadialGradient(960,530,412,960,530,1160)

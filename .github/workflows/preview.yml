@@ -1,4 +1,4 @@
-name: Pickup shots
+name: Table and photograph
 on:
   push:
     branches: [main]
@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        part: [15, 16, 17, 18, 19, 20]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,9 +26,9 @@ jobs:
         env:
           PART: ${{ matrix.part }}
         run: |
-          starts=(3766 4153 4598 6843 8391 8902 9191 10684 11859 12240 23284 24486 25014 25480 27870)
+          starts=(3766 4153 4598 6843 8391 8902 9191 10684 11859 12240 23284 24486 25014 25480 27870 13074 13583 14114 14517 31136 31840)
           start=${starts[PART]}
-          ends=(4152 4597 4994 7132 8824 9099 9736 11087 12239 12805 23504 25013 25479 25976 27969)
+          ends=(4152 4597 4994 7132 8824 9099 9736 11087 12239 12805 23504 25013 25479 25976 27969 13582 14113 14516 14902 31367 32033)
           end=${ends[PART]}
           npx remotion render src/index.ts Film "part$PART.mp4" --frames="$start-$end" --gl=swangle --concurrency=1 --crf=16
       - uses: actions/upload-artifact@v4

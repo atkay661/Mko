@@ -1,3 +1,4 @@
+import photoData from './photo.json'
 import * as G from 'three'
 import {objects,ceiling} from './interior'
 import {defineLocation,Kit} from '../kit/location'
@@ -159,6 +160,9 @@ function details(k:Kit,key:string,art:any,rim:any,couch:any,pane:any){
   const gift=group('gift')
   b(0,0,0,.71,.32,.47,'#c99259',gift);b(0,.166,0,.111,.022,.475,cream,gift);art('↑   FRAGILE',0,.04,.241,.42,.125,navy,'#fdd791',gift)
   const photo=group('photo');b(0,0,0,.45,.32,.011,cream,photo);art('HE ASKED TO GO AGAIN',0,.002,.011,.427,.22,'#1e498a','#fff1cf',photo)
+  const print=new G.TextureLoader().load(photoData.src);print.colorSpace=G.SRGBColorSpace
+  const front=new G.Mesh(new G.PlaneGeometry(.425,.24),new G.MeshBasicMaterial({map:print}))
+  front.rotation.y=PI;front.position.set(0,.02,-.008);photo.add(front)
   const bat=group('batteries');for(let i of [-1,1]){r(.044*i,0,0,.036,.205,navy,bat);r(.044*i,.077,0,.037,.052,yellow,bat);r(.044*i,.11,0,.014,.012,cream,bat)}
  }
  if(is('river','dock','xmas','memory')){
