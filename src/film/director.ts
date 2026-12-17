@@ -97,10 +97,11 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
   }else{x=lead?-1.86:id==='son'?1.94-5.5*step(730.37,4.86):-3.94;z=id==='son'?.69-.46*step(734.38,.8):0;walking=id==='son'&&T<735.19;yaw=lead?-.41:id==='son'?-1.11:1.15}
  }
  if(has('bed')){
-  if(T<740){x=id==='father'?1.09:.04;z=id==='father'?.73:.28;sit=T<689||id==='little';y=.22
-   if(id==='father'&&T>689){walking=true;x+=3.3*u;yaw=1.29;y=0}}
-  else{x=-.19+1.14*step(752.16,1);z=.35+.79*step(752.18,.76);sit=T<751.14||T>753&&T<754.5;y=T<751.14?.19:.84*(1-step(752.44,.66))+.19*pulse(752.11,.36);yaw=-.19}
+  if(T<740){x=id==='father'?1.09:.04;z=id==='father'?.89:.84;sit=T<689.19||id==='little';y=id==='father'?.38:.46
+   if(id==='father'&&T>=689.19){walking=true;x+=3.3*u;yaw=1.29;y=0}}
+  else{x=-.19+1.14*step(752.16,1);z=.88+.63*step(752.18,.76);sit=T<751.14||T>753&&T<754.5;y=T<751.14?.34:(.34+.57*step(751.14,.67))*(1-step(752.44,.59))+.19*pulse(752.11,.36);yaw=-.19}
  }
+ if(has('bed')&&T>754.5)z=1.45
  if(has('house')){if(T<768)y=.535;else if(lead)x=ids.length===1?0:-.57}
  if(has('diner'))sit=T<587.83||T>593
  return {x,y,z,yaw,scale,sit,walking}
@@ -233,6 +234,7 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  if(has('field')&&T>730)target.x=-1.2
  if(has('river')){target.y=heroY+1.92;dist=6.45}
  if(has('lunch','cab','xmas'))target.y=.98
+ if(has('bed')){target.y=1.2;target.z=.61;dist=5.44}
  if(has('house')&&T<768)target.y=1.82
  if(act('aerial','duel'))dist=11
  if(act('goodbye')){target.y+=u*1.42;dist+=u*3.4}

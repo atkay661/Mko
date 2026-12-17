@@ -166,6 +166,7 @@ function details(k:Kit,key:string,art:any,rim:any,couch:any,pane:any){
   const bat=group('batteries');for(let i of [-1,1]){r(.044*i,0,0,.036,.205,navy,bat);r(.044*i,.077,0,.037,.052,yellow,bat);r(.044*i,.11,0,.014,.012,cream,bat)}
  }
  if(is('river','dock','xmas','memory')){
+  if(is('xmas'))for(const d of [-1,1]){s(.53*d,.18,-.13,.46,.24,.44,slate);s(.53*d,.29,-.13,.439,.118,.43,red)}
   const dog=group('dog')
   s(0,.37,0,.39,.21,.196,'#dc8a34',dog);s(.28,.584,0,.224,.222,.208,'#efa747',dog);s(.386,.532,.103,.149,.108,.149,'#ffe4a4',dog);s(.47,.57,.193,.06,.044,.052,navy,dog)
   for(let j of [-1,1]){s(.2,.567,j*.202,.088,.155,.06,copper,dog);s(.398,.654,.027+j*.1,.025,.031,.028,navy,dog)
