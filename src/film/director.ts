@@ -68,10 +68,11 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  if(has('roof')){
   if(T<195){if(id==='oliver'){sit=T<144.12;x=.84;z=.09;y=max(0,T-145)**2*4}
    if(lead){x=-.81+.99*step(141.74,2.82);y=-.21*pulse(144.87,.28)+max(0,T-145)**2*4;walking=T>141.74&&T<144.44}
-  }else if(T<207){x=lead?-.39:id==='mother'?-.93+.18*step(195.42,.56):1.05;z=id==='mother'?.1:0;yaw=lead?-.58:id==='mother'?1.15:-.52;sit=id==='oliver'}
+  }else if(T<207){x=lead?-.31:id==='mother'?-1.18+.44*step(195.42,.56)-.46*step(199.36,.6):1.05;z=id==='mother'?.23:0;yaw=lead?-1.02:id==='mother'?1.94:-.52;sit=id==='oliver'}
   else if(act('walk')){x=-1.36+2.65*u;walking=true;yaw=1.14}
  }
  if(flying){x=id==='pilot'?0:(lead?ids.length>1?-.39:0:.34);y=high+(small?.48:0);z=small?.18:0;yaw=id==='pilot'?0:lead?.29:-.28
+ if(T<194&&id!=='pilot'){x=lead?-.31:.21;z=lead?0:.23;y+=lead?0:-.15}
  if(T>151&&T<154.7)y+=.17*rise
  if(act('goodbye')){x+=1.27*eIO(u);y+=2.3*eIO(u);z-=3.4*eIO(u)}}
  if(has('river')){x=id==='captain'?-.68:act('pull')||act('doubt')?2.75:0;y=id==='captain'?.84:heroY;z=id==='captain'?1:1.52;yaw=x>1?-1.1:0}
@@ -147,6 +148,14 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  if(has('lab')&&id==='doctor'&&side==='R'&&T>559)arm(-.08,-.65,.68,-.15,-.48,.79,'relax')
  if(act('heat','duel','angry','flinch','pulse')){arm(.28,-.91,.22,-.14,-.62,.72,'fist')}
  if(act('carry','reach','bite')||has('cab','car'))arm(.22,-.49,.86,-.21,.21,.98,'grip')
+ if(flying&&T<194&&id!=='pilot'){
+ if(lead&&side==='L')arm(.73,-.69,.18,.95,.37,.44,'grip')
+ if(lead&&side==='R')arm(.53,.24+.46*flow,.86,.32,.57*rise,.98,'fist')
+ if(kid&&side==='R')arm(.65,-.64,.27,.71,-.5,.34,'grip')
+ if(kid&&side==='L')arm(.6,.39+.21*rise,.69,.34,.71,.57,'open')
+ }
+ if(rooftop&&T>=195.42&&T<199.83&&id!=='oliver')arm(.76,-.13,.76,-.89,.19,.48,'open')
+ if(has('river')&&lead&&T>=269.26&&T<273.05)arm(.24,.21,.98,-.12,.34,.94,'grip')
  if(act('grip')&&lead)arm(.06,-.61,.75,-.95,.29,.51,'fist')
  }
  }})
@@ -166,12 +175,13 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  aim.feet=vec(0,.15,.07)
  if(has('neighbor')){const q=step(72.6,.53);set('seat',-.63-.54*q,.41*q,.04,.54)!.rotation.z=q*1.52}
  if(cast.aide){held('pad','aide','R');held(has('lift')?'phone':'coffee','aide')}
- if(cast.aide){p.pad.position.y-=.083;p.pad.position.x-=.08;aim.pad.copy(p.pad.position);if(focus==='pad')p.coffee.visible=false}
+ if(cast.aide){p.pad.position.y-=.083;p.pad.position.x-=.08;p.pad.position.z+=.081;aim.pad.copy(p.pad.position);if(focus==='pad')p.coffee.visible=false}
  if(focus==='phone'||act('text','film')||has('bed')&&T>=754.51)held('phone',speaker)
  if(focus==='phone'&&aim.phone){p.phone.position.z+=.19;aim.phone.copy(p.phone.position)}
  if(rooftop){
  p.chair.position.set(T<195?.84:1.05,0,0);p.chair.visible=T<207
- for(let j=0;j<2;j++)p['scorch'+j].visible=T>145}
+ for(let j=0;j<2;j++){const m=p['scorch'+j];m.visible=T>145;m.position.x=.88;m.scale.set(1.44,1,1.22)}
+ aim.feet=vec(-.13,.09,.17)}
  if(cast.oliver){
  for(let d of [-1,1]){const h=T>795.97?aim.you:aim.oliver;set('duck'+d,h.x+d*(T>795.97?.29:.21),h.y-(T>795.97?.36:.225),h.z+.126,.02);aim.duck=aim.duck1}}
  if(p.city&&flying)p.city.position.x=3.4*sin(T*.84)
@@ -185,14 +195,16 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  if(has('river')){
  const under=T<277.19
  p.deep.visible=under;p.sea.visible=!under
- const h=heroY+2.04
- if(T<279.76){set('auto',0,h,-.01,.8)!.rotation.z=-.09+.09*lift;const pull=step(269.9,.58)
- p.bumper.position.set(2.015+.6*pull,.451-.49*pull,.46*pull);p.bumper.rotation.z=-.78*pull
- aim.bumper=vec(2.07+.51*pull,h+.37-.42*pull,.91)}
+ const grabbing=T>=269.26&&T<273.05
+ const h=cast.you?(grabbing?heroY+1.02:mark(cast.you.handPos('L')).y-.235):heroY+2.04
+ if(T<279.76){set('auto',0,h,grabbing?.54:1.27,.8)!.rotation.z=0;const pull=step(269.9,.58)
+ p.bumper.position.set(2.015+.41*pull,.451-.44*pull,.18*pull);p.bumper.rotation.z=-.78*pull
+ aim.bumper=vec(2.12+.37*pull,h+.42-.37*pull,1.31)}
  else {set('ship',0,.07*flow,0,1.28);set('dog',.66,.84+.1*abs(rise),1,.38)}
  for(let j=0;j<34;j++)locate('bubble'+j,3.4*sin(j*73)+.11*rise,((T*1.4+j*.281)%6)-3.1,1.4+cos(j*57),under)
  }
  if(has('dock')&&act('drive')){set('auto',4*u-2,0,-.44,.76);set('dog',4*u-2,1.54,.02,.37)}
+ if(has('office','diner')){p.milk.visible=false;p.fork.visible=false;for(const d of [-1,1])p['desk'+d].visible=false}
  if(has('lunch')){
  const q=step(379.13,.59)
  for(let d of [-1,1])p['desk'+d].rotation.z=-d*.77*q
@@ -242,15 +254,18 @@ export const rest:Shot[]=shots.map(({a,key,focus,beat,label},i)=>({a,in:i&&shots
  }else if(!single){
  if(['pad','fork','duck','phone','milk','photo','batteries','feet'].includes(focus))dist=.99
  if(['board','ship','liberty','auto','heli','diner'].includes(focus))dist=6.8
+ if(focus==='bumper')dist=3.24
  if(focus==='door')dist=3.65
  if(focus==='seat')dist=3.57
  if(focus==='toy'||focus==='gift')dist=1.46
  }
+ if(rooftop&&T>=195.42&&T<199.83){target.set(-.36,1.5,.08);dist=act('hug')?3.72:5.12}
+ if(has('river')&&act('doubt'))dist=2.96
  const az=single?-.27*Math.sign(target.x)+.19*side:.17*side
  const shake=act('crash','fight','shatter','noise','land','heat','pulse')?.037*pop(.35):.001
  const tilt=act('invert')?2*PI*eIO(u):act('spiral','spin')?.51*sin(T*4):.014*flow
  const angle=az+(u-.5)*(act('orbit','spin')?1.74:.26)
- const elev=has('lunch')&&single?.56:focus==='phone'&&has('lunch')?.32:act('aerial')?7:focus==='diner'?1:target.y<.58?.48:single?.16*side:wide?.58:.21
+ const elev=focus==='feet'&&rooftop?.92:has('lunch')&&single?.56:focus==='phone'&&has('lunch')?.32:act('aerial')?7:focus==='diner'?1:target.y<.58?.48:single?.16*side:wide?.58:.21
  cam(st,L.w(target.x+sin(angle)*dist+.025*flow,target.y+elev+.035*rise,target.z+cos(angle)*dist),L.w(target.x,target.y,target.z),36.5-3.8*u,tilt,shake,T)
  const c=st.ov.ctx;c.save()
  const g=c.createRadialGradient(960,530,412,960,530,1160)
